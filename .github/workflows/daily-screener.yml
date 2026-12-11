@@ -61,13 +61,14 @@ jobs:
             cp screener_output/approved.html _site/approved.html
           fi
           cp screener_output/*.csv _site/ 2>/dev/null || true
+          cp screener_output/*.json _site/ 2>/dev/null || true
           cp screener_output/*.pdf _site/ 2>/dev/null || true
           cp screener_output/failed_*.txt _site/ 2>/dev/null || true
           cat > _site/README.txt <<'EOF'
           Daily Scanner — India Institutional Equity Screener
           Main dashboard: index.html
           Dual approval view: approved.html
-          Data files: CSV exports
+          Data files: CSV and JSON exports (daily.json is the unified terminal feed)
           EOF
           ls -lah _site
 

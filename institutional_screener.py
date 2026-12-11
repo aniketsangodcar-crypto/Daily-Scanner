@@ -6397,6 +6397,46 @@ def main() -> None:
         log.info(f"Full CSV ({len(rows)} rows): {csv_path}")
     _safe_output("Full CSV", _write_csv)
 
+    # Machine-readable feed for the unified Quant / India research terminal.
+    # Keep the complete scored universe and the same pick_score ordering as the CSV.
+    def _write_json():
+        import math
+        def _clean_json(value):
+            if isinstance(value, dict):
+                return {str(k): _clean_json(v) for k, v in value.items()}
+            if isinstance(value, (list, tuple)):
+                return [_clean_json(v) for v in value]
+            if hasattr(value, "item"):
+                return _clean_json(value.item())
+            if isinstance(value, float) and not math.isfinite(value):
+                return None
+            return value
+
+        frame = pd.DataFrame(rows)
+        records = (frame.sort_values("pick_score", ascending=False, na_position="last")
+                   .to_dict(orient="records")) if not frame.empty else []
+        payload = {
+            "schema_version": 1,
+            "run_at": datetime.now().strftime("%Y-%m-%d %H:%M IST"),
+            "market_regime": str(MARKET_REGIME),
+            "universe_size": int(universe_size),
+            "summary": {
+                "analysed": int(len(rows)),
+                "shortlist_eligible": int(sum(1 for x in rows if x.get("shortlist_eligible") == "YES")),
+                "fundamentals_approved": int(sum(1 for x in rows if x.get("fundamentals_approved") == "YES")),
+                "technicals_approved": int(sum(1 for x in rows if x.get("technicals_approved") == "YES")),
+                "buy_zone": int(sum(1 for x in rows if x.get("entry_signal") == "BUY ZONE")),
+                "wait_for_pullback": int(sum(1 for x in rows if x.get("entry_signal") == "WAIT FOR PULLBACK")),
+                "high_red_flags": int(sum(1 for x in rows if x.get("red_flag_severity") in ("HIGH", "EXTREME"))),
+            },
+            "stocks": _clean_json(records),
+        }
+        path = os.path.join(OUTPUT_DIR, "daily.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, allow_nan=False)
+        log.info(f"Machine-readable JSON ({len(rows)} stocks): {path}")
+    _safe_output("JSON data export", _write_json)
+
     # Penny CSV
     penny_csv = os.path.join(OUTPUT_DIR, f"screener_nse_{TODAY_STR}_penny.csv")
     p_rows = []
