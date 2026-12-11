@@ -1,0 +1,74 @@
+name: Daily Institutional Screener
+
+on:
+  schedule:
+    # 09:45 Asia/Kolkata = 04:15 UTC
+    - cron: "15 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-screener-pages
+  cancel-in-progress: true
+
+jobs:
+  run-screener:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      TZ: Asia/Kolkata
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Restore screener cache
+        uses: actions/cache@v4
+        with:
+          path: screener_cache
+          key: screener-cache-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            screener-cache-${{ runner.os }}-
+
+      - name: Run institutional screener
+        run: python institutional_screener.py
+
+      - name: Prepare GitHub Pages site
+        run: |
+          mkdir -p _site
+          if [ -f screener_output/final_trader.html ]; then
+            cp screener_output/final_trader.html _site/index.html
+          else
+            latest=$(find screener_output -maxdepth 1 -name 'screener_nse_*.html' -type f | sort | tail -n 1)
+            test -n "$latest"
+            cp "$latest" _site/index.html
+          fi
+          cp screener_output/*.csv _site/ 2>/dev/null || true
+          cp screener_output/*.pdf _site/ 2>/dev/null || true
+          cp screener_output/approved_*.html _site/ 2>/dev/null || true
+          printf '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=index.html"><title>Daily Scanner</title></head><body><a href="index.html">Open Daily Scanner</a></body></html>' > _site/404.html
+          ls -lah _site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
