@@ -1,6 +1,8 @@
 name: Daily Institutional Screener
 
 on:
+  push:
+    branches: [main]
   schedule:
     # 09:45 Asia/Kolkata = 04:15 UTC
     - cron: "15 4 * * *"
@@ -18,7 +20,7 @@ concurrency:
 jobs:
   run-screener:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     env:
       TZ: Asia/Kolkata
       PYTHONUNBUFFERED: "1"
@@ -37,6 +39,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
       - name: Restore screener cache
         uses: actions/cache@v4
         with:
@@ -49,19 +54,24 @@ jobs:
         run: python institutional_screener.py
 
       - name: Prepare GitHub Pages site
+        shell: bash
         run: |
+          set -euo pipefail
+          test -s screener_output/final_trader.html
           mkdir -p _site
-          if [ -f screener_output/final_trader.html ]; then
-            cp screener_output/final_trader.html _site/index.html
-          else
-            latest=$(find screener_output -maxdepth 1 -name 'screener_nse_*.html' -type f | sort | tail -n 1)
-            test -n "$latest"
-            cp "$latest" _site/index.html
+          cp screener_output/final_trader.html _site/index.html
+          if [ -f screener_output/approved.html ]; then
+            cp screener_output/approved.html _site/approved.html
           fi
           cp screener_output/*.csv _site/ 2>/dev/null || true
           cp screener_output/*.pdf _site/ 2>/dev/null || true
-          cp screener_output/approved_*.html _site/ 2>/dev/null || true
-          printf '<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=index.html"><title>Daily Scanner</title></head><body><a href="index.html">Open Daily Scanner</a></body></html>' > _site/404.html
+          cp screener_output/failed_*.txt _site/ 2>/dev/null || true
+          cat > _site/README.txt <<'EOF'
+          Daily Scanner — India Institutional Equity Screener
+          Main dashboard: index.html
+          Dual approval view: approved.html
+          Data files: CSV exports
+          EOF
           ls -lah _site
 
       - name: Upload Pages artifact
