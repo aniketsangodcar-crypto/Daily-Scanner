@@ -20,8 +20,8 @@ The workflow:
 - `.github/workflows/daily-screener.yml` — daily automation and deployment.
 - `requirements.txt` — Python dependencies.
 
-## Enable Pages
-If this repository has not had Pages enabled before, open **Settings → Pages** and select **GitHub Actions** as the build/deployment source.
+## One-time Pages setup (required)
+GitHub's connected workflow token cannot create the Pages site for this repository. Open **Settings → Pages** and under **Build and deployment → Source**, select **GitHub Actions**. This is a one-time owner setting; after that the workflow can publish automatically.
 
 ## Privacy
 This is a public repository and its Pages site is public. Do not commit API keys, tokens, private holdings, or `investment/Portfolio_Tracker.xlsx`. Personal portfolio files are excluded by `.gitignore`.
