@@ -1,4 +1,4 @@
-name: Daily Institutional Screener
+name: Daily Institutional Screener # deploy on push and daily schedule
 
 on:
   push:
