@@ -5497,7 +5497,7 @@ body.theme-dark .btn,body.theme-dark #search,body.theme-dark .stab-filter,body.t
 
 </style>"""
 
-    html = f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    html = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>India Institutional Screener · NSE · {datetime.now():%d %b %Y}</title>{css}</head><body>
 
