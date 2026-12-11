@@ -6401,8 +6401,20 @@ def main() -> None:
     # Keep the complete scored universe and the same pick_score ordering as the CSV.
     def _write_json():
         import math
-        frame = pd.DataFrame(rows).astype(object)
-        frame = frame.where(pd.notna(frame), None)
+        def _clean_json(value):
+            if isinstance(value, dict):
+                return {str(k): _clean_json(v) for k, v in value.items()}
+            if isinstance(value, (list, tuple)):
+                return [_clean_json(v) for v in value]
+            if hasattr(value, "item"):
+                return _clean_json(value.item())
+            if isinstance(value, float) and not math.isfinite(value):
+                return None
+            return value
+
+        frame = pd.DataFrame(rows)
+        records = (frame.sort_values("pick_score", ascending=False, na_position="last")
+                   .to_dict(orient="records")) if not frame.empty else []
         payload = {
             "schema_version": 1,
             "run_at": datetime.now().strftime("%Y-%m-%d %H:%M IST"),
@@ -6417,12 +6429,11 @@ def main() -> None:
                 "wait_for_pullback": int(sum(1 for x in rows if x.get("entry_signal") == "WAIT FOR PULLBACK")),
                 "high_red_flags": int(sum(1 for x in rows if x.get("red_flag_severity") in ("HIGH", "EXTREME"))),
             },
-            "stocks": frame.sort_values("pick_score", ascending=False, na_position="last").to_dict(orient="records"),
+            "stocks": _clean_json(records),
         }
         path = os.path.join(OUTPUT_DIR, "daily.json")
         with open(path, "w", encoding="utf-8") as f:
-            json.dump(payload, f, ensure_ascii=False, allow_nan=False,
-                      default=lambda value: value.item() if hasattr(value, "item") else str(value))
+            json.dump(payload, f, ensure_ascii=False, allow_nan=False)
         log.info(f"Machine-readable JSON ({len(rows)} stocks): {path}")
     _safe_output("JSON data export", _write_json)
 
