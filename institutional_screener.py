@@ -5647,22 +5647,22 @@ body.theme-dark .btn,body.theme-dark #search,body.theme-dark .stab-filter,body.t
 
 {js}
 <script>
-(function(){
+(function(){{
   const key='daily-scanner-theme';
-  function apply(theme){
+  function apply(theme){{
     document.body.classList.toggle('theme-dark',theme==='dark');
     const b=document.getElementById('theme-toggle');
     if(b)b.textContent=theme==='dark'?'☼ SWITCH TO LIGHT':'◐ SWITCH TO DARK';
-  }
-  window.toggleTheme=function(){
+  }}
+  window.toggleTheme=function(){{
     const next=document.body.classList.contains('theme-dark')?'light':'dark';
-    try{localStorage.setItem(key,next)}catch(e){}
+    try{{localStorage.setItem(key,next)}}catch(e){{}}
     apply(next);
-  };
+  }};
   let saved='light';
-  try{saved=localStorage.getItem(key)||'light'}catch(e){}
+  try{{saved=localStorage.getItem(key)||'light'}}catch(e){{}}
   apply(saved);
-})();
+}})();
 </script>
 </body></html>"""
 
