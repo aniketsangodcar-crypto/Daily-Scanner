@@ -6,6 +6,8 @@ Automated India Institutional Equity Screener (v8.2).
 https://aniketsangodcar-crypto.github.io/Daily-Scanner/
 
 ## Automation
+
+Pages source configured for GitHub Actions.
 GitHub Actions runs the screener every day at **9:45 AM India Standard Time** (04:15 UTC). It also runs on pushes to `main` and can be started manually from the Actions tab. Scheduled starts can be delayed slightly by GitHub during periods of high load.
 
 The workflow:
