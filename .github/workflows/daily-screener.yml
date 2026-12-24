@@ -1,11 +1,7 @@
 name: Daily Institutional Screener # deploy on push and daily schedule
 
 on:
-  push:
-    branches: [main]
-  schedule:
-    # 09:45 Asia/Kolkata = 04:15 UTC
-    - cron: "15 4 * * *"
+  # schedule removed 24 Dec 2026: wave-screener now runs this
   workflow_dispatch:
 
 permissions:

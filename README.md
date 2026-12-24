@@ -1,3 +1,5 @@
+> **Moved.** This tool now lives in [wave-screener](https://github.com/aniketsangodcar-crypto/wave-screener/tree/main/tools/daily) and at https://aniketsangodcar-crypto.github.io/wave-screener/daily/. This repo is kept for its history.
+
 # Daily Scanner
 
 Automated India Institutional Equity Screener (v8.2).
